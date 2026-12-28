@@ -40,3 +40,7 @@
 	useHttpPath = true
 [credential "https://huggingface.co"]
 	provider = generic
+[gpg]
+	format = ssh
+[user]
+	signingkey = /Users/jdonaldson/.ssh/id_rsa.pub

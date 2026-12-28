@@ -1,4 +1,4 @@
-⚠️ Private file (`~/.claude/`). Never put secrets in project-level CLAUDE.md files (committed to git).
+⚠️ **Public file** — tracked in a public dotfiles repo. Nothing here may name an employer, client, colleague, internal system or private project. Work-specific → `~/Projects/work/CLAUDE.md`; personal/private → `~/Projects/CLAUDE.md`. Never put secrets in any CLAUDE.md.
 
 ---
 
@@ -25,8 +25,8 @@
 - **Cold reader at every conclusion.** Before a finding, verdict, retraction or recommendation is written down or acted on, run the `cold-reader` agent (always fresh, never `fork`): give it the artifact and the data/log paths, withhold my conclusion, hypothesis and doubts. Verify each of its findings against the source before accepting it; it is sometimes wrong. If I skip it, say so and why. Not for small in-flight inferences, lookups or mechanical edits. Posts and manuscripts with figures are gated by the global pre-commit hook (`~/.config/git/hooks/check-cold-read.py`): record the report *before* fixing the document. Never use the skip myself without asking.
 - **My errors follow the story I'm holding, in either direction.** Defending a finding, they flatter the finding; after a retraction, they flatter the retraction. When I retract, list the evidence that would *un*-retract it and check it got reported. A tidy ending is a cue to reopen the source, not to stop. Statistical tests: see "Null and Reference Checks". See CLAUDE_RATIONALE.md 2026-12-26.
 - **Render rich markdown via Quarto for viewing** (macOS — needs `quarto` + `open`; skip on headless hosts): when sharing or opening markdown with mermaid charts, LaTeX, complex tables, or other rendered content, render it first: copy to `/tmp/`, swap any non-Quarto frontmatter for a Quarto block (`format: html, embed-resources: true, toc: true`), run `quarto render foo.qmd --to html`, then `open foo.html`. Plain `open foo.md` falls through to TextEdit and shows raw source — chart blocks become unrendered text. This applies to memory files (which carry their own `name/description/type` frontmatter), gallery output, any `synthesis_*.md` with embedded diagrams.
-- **Filenames are metadata — encode information in them.** A name should say what the file holds and which run produced it *without opening it*. (a) A document with a `title:` → basename is the kebab-case slug of the title: `cloud-cost-where-the-money-is.qmd`, never `report.qmd`. (b) Per-run output → carry a discriminator (date, run id) so two runs can't be confused — see [[feedback_output_must_belong_to_this_run]]. (c) Scratch files → say what they hold, not `tmp1.json`. **Never use as a whole basename**: `report`, `output`, `data`, `final`, `draft`, `notes`, `results`, `summary`, `analysis`, `untitled`, `copy`, `new`, `v2`. **Carve-out**: where a tool *actually* fixes the name (`Makefile`, `__init__.py`, `SKILL.md`, `CLAUDE.md`, `README`), the *directory* carries the information instead. ⚠️ `index.qmd` counts **only when a `_quarto.yml` exists at or above it** — a bare `index.qmd` with no project file renders standalone, so `index` buys nothing and is just a content-free name (this exempted two real runbooks until 2026-09-03). If a folder is meant to be a site, add the `_quarto.yml` and the exemption becomes true. ⚠️ This does NOT contradict "never embed metadata in display names" (`~/Projects/work/CLAUDE.md`) — that governs **data columns**, where one fact per column is the goal; a filename is an addressing/provenance layer a human reads at a glance. Enforced by `~/.config/git/hooks/pre-commit` → `check-doc-filenames.py`.
-- No "created by claude" in commit messages — **except** under `~/Projects/work/`, which has its own policy using `Co-Authored-By: Claude` trailers with `Claude-Model:` + `Claude-Provider:` (bedrock/vertex/foundry/anthropic, auto-detected from `CLAUDE_CODE_USE_*` env). Details live in `~/Projects/work/CLAUDE.md`; global hook has a carve-out for that path.
+- **Filenames are metadata — encode information in them.** A name should say what the file holds and which run produced it *without opening it*. (a) A document with a `title:` → basename is the kebab-case slug of the title: `cloud-cost-where-the-money-is.qmd`, never `report.qmd`. (b) Per-run output → carry a discriminator (date, run id) so two runs can't be confused — see [[feedback_output_must_belong_to_this_run]]. (c) Scratch files → say what they hold, not `tmp1.json`. **Never use as a whole basename**: `report`, `output`, `data`, `final`, `draft`, `notes`, `results`, `summary`, `analysis`, `untitled`, `copy`, `new`, `v2`. **Carve-out**: where a tool *actually* fixes the name (`Makefile`, `__init__.py`, `SKILL.md`, `CLAUDE.md`, `README`), the *directory* carries the information instead. ⚠️ `index.qmd` counts **only when a `_quarto.yml` exists at or above it** — a bare `index.qmd` with no project file renders standalone, so `index` buys nothing and is just a content-free name (this exempted two real runbooks until 2026-09-03). If a folder is meant to be a site, add the `_quarto.yml` and the exemption becomes true. ⚠️ This does NOT contradict "never embed metadata in display names" (a data-quality rule in some project CLAUDE.md files) — that governs **data columns**, where one fact per column is the goal; a filename is an addressing/provenance layer a human reads at a glance. Enforced by `~/.config/git/hooks/pre-commit` → `check-doc-filenames.py`.
+- No "created by claude" in commit messages — **except** under `~/Projects/work/`, which sets its own trailer policy in `~/Projects/work/CLAUDE.md`; the global hook has a carve-out for that path.
 - Prefer polars over pandas
 - **Prefer `mlr` (Miller) over `awk` for CSV one-liners**. awk splits on every delimiter and silently misreads quoted fields containing commas/newlines, which can blank out a file before the failure is visible. `mlr` is CSV-aware: `mlr --csv filter '$id != "1"' f.csv`, `mlr --csv join -j key -f left.csv right.csv`, `mlr --csv cat --from f1.csv --from f2.csv`. Worth the small DSL learning curve; can also convert CSV ↔ TSV ↔ JSON in one step.
 - **NEVER use `cd`** - use absolute paths
@@ -132,14 +132,14 @@ When any layer changes, check if the others need updating too.
 A live side panel showing a series of actions taken during a session.
 
 On user request ("show trace", "track progress", "task trace", etc.):
-1. **Choose a short project name** based on what we're working on (e.g., `dyf`, `supabase-audit`, `blog`)
+1. **Choose a short project name** based on what we're working on (e.g., `dyf`, `api-audit`, `blog`)
 2. Write to `/tmp/tasktrace_<project>.md` (keep lines <45 chars)
 3. Open split **beside your OWN pane** and name it (a bare `split-window` / `select-pane -T` hits the ACTIVE pane, often another thread's; enforced by `~/.claude/hooks/guard-tmux-target.py`):
    ```
    NEW=$(tmux split-window -h -l 50 -d -P -F '#{pane_id}' -t "$TMUX_PANE" "nvim -R -c 'set autoread norelativenumber nonumber noruler noshowcmd noshowmode laststatus=0 signcolumn=no | hi Normal guibg=NONE ctermbg=NONE | call timer_start(1000, {-> execute(\"checktime\")}, {\"repeat\": -1})' /tmp/tasktrace_<project>.md")
    tmux select-pane -t "$NEW" -T "trace:<project>"
    ```
-   Any other split: `~/Projects/work/tools/tmux_split_here.sh <title> <command>`. tmux needs the sandbox off (socket).
+   Any other split: same `-t "$TMUX_PANE"` + `select-pane -t "$NEW" -T <title>` pattern. tmux needs the sandbox off (socket).
 4. Update file as actions complete; notify: `tmux display-message "Task trace updated"`
 
 **Format**: chronological list of actions with status
@@ -171,7 +171,7 @@ On user request ("show trace", "track progress", "task trace", etc.):
 
 `~/.claude/popups/update_labels.sh` computes per-pane status labels from `pane_title` + cwd. When multiple Claude sessions share a cwd basename, they all collapse to one label. Two features:
 
-- **Path-deepening fallback**: generic titles fall back to `parent/dirbase` (so `~/Projects/work/curvo/dex` shows as `curvo/dex`, not bare `dex`). Falls back to bare basename when parent is `$HOME` or `/`.
+- **Path-deepening fallback**: generic titles fall back to `parent/dirbase` (so `~/Projects/foo/api` shows as `foo/api`, not bare `api`). Falls back to bare basename when parent is `$HOME` or `/`.
 - **Override**: write `~/.claude/popups/labels/<pid>.override` to pin a label. Survives the Claude spinner's `pane_title` race that defeats `tmux select-pane -T`.
 
 ```bash
@@ -196,7 +196,7 @@ Before editing CLAUDE.md sections, memory files, or learnings patterns, check wh
 
 ## 🔄 Session Continuity
 
-Per-thread resume files at `<project>/.resume/<thread>.md` — gitignored, never committed. Thread = short work-area identifier ("mercy", "engineering-sweep", "kpmg-sample"). Declare the thread on start; ask the user if unclear.
+Per-thread resume files at `<project>/.resume/<thread>.md` — gitignored, never committed. Thread = short work-area identifier ("search-index", "engineering-sweep", "blog-draft"). Declare the thread on start; ask the user if unclear.
 
 **Start**: list `<project>/.resume/`, read your thread's file, acknowledge it. **Do NOT delete on read** — the resume file is a *living working document*, not a one-shot token. Deleting up front is destructive: a mid-session crash then loses the thread entirely, and there's no value in destroying the file before the work it tracks is done. Instead, keep it and **update it in place** as work progresses; only **collapse/edit/remove** it once the task it describes is actually complete (see End). Legacy `## 🔄 RESUME CONTEXT - DELETE AFTER READING` blocks in project CLAUDE.md: read and acknowledge, then rewrite them non-destructively rather than consuming.
 
@@ -234,23 +234,7 @@ When significant insights emerge:
 
 ---
 
-## 🦴 Local model offload (DS4)
-
-`./ds4-server` exposes OpenAI/Anthropic APIs at `127.0.0.1:8000`. Slow (~16 t/s gen) but 1M ctx + on-disk KV cache. Reach for it when:
-
-- **Repo archaeology** — feed source, ask "where is X / what was the design" on dyf, shortorder, owlbear, cochlear after a break
-- **Long ML log triage** — inspectable-experiment outputs; grounded pointers to events
-- **`sec10quant` 10-Q summarization** — long filings, reading-heavy, privacy-bounded
-- **Cloud-API-off-limits material** — internal/NDA/personal; privacy moat changes the option set
-- **Overnight batch jobs** — tag, summarize, extract from corpora; 16 t/s is fine at 3am
-
-**Avoid**: code generation, SQL, schemas, math — anywhere precise output beats grounded reading.
-
-**Setup**: needs `iogpu.wired_limit_mb=92000` (LaunchDaemon installed); GGUF on `/Volumes/Models`.
-
----
-
 ## 🪪 Accounts & Handles
 
-- **Hugging Face**: user `jdonaldson` (org `Hushh`). Spaces/models → `huggingface.co/{spaces,}/jdonaldson/<name>`. Needs a **write**-scoped token for repo/space creation (`hf auth login`).
+- **Hugging Face**: user `jdonaldson`. Spaces/models → `huggingface.co/{spaces,}/jdonaldson/<name>`. Needs a **write**-scoped token for repo/space creation (`hf auth login`).
 - **GitHub**: `jdonaldson`.

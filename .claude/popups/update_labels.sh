@@ -46,7 +46,7 @@ while IFS="$SEP" read -r pid cmd title dirbase dirfull; do
     ""|"~"|zsh|bash|"Claude Code")
       # Generic title — fall back to a path-derived label.
       # Use the last two non-empty components of the full path so panes
-      # rooted at a shared parent (e.g. ~/Projects/work/{curvo,vespa,...})
+      # rooted at a shared parent (e.g. ~/Projects/work/{foo,bar,...})
       # get distinguishable labels. Fall back to dirbase if there isn't
       # a meaningful parent (e.g. cwd is /, ~, or a single-level dir).
       parent=$(dirname "$dirfull")

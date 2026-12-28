@@ -91,7 +91,7 @@ SKIP_PATH_PARTS = {".resume", "memory", "node_modules", ".venv", "_site", "_free
 def slug(text):
     """Lowercase kebab-case slug: drop punctuation, collapse whitespace."""
     text = text.lower()
-    text = re.sub(r"['’]", "", text)  # drop apostrophes: curvo's -> curvos
+    text = re.sub(r"['’]", "", text)  # drop apostrophes: acme's -> acmes
     text = re.sub(r"[‐-―]", " ", text)  # unicode dashes
     text = re.sub(r"[^a-z0-9\s-]", " ", text)
     text = re.sub(r"[\s-]+", "-", text)

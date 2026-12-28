@@ -158,8 +158,22 @@ def frontmatter_title(text):
     for line in text[3:end].splitlines():
         m = re.match(r'^title:\s*(.+?)\s*$', line)
         if m:
-            return m.group(1).strip().strip('"').strip("'")
+            title = m.group(1).strip().strip('"').strip("'")
+            return title if has_words(title) else None
     return None
+
+
+def has_words(title):
+    """False for a layout-only title such as "\\vspace{-999pt}".
+
+    PDF reports use that to suppress Quarto's title block and set their own
+    heading in the body, so there is no real title to match the filename to.
+    Command names and TeX dimensions are dropped; arguments that are words
+    survive (\\textbf{Cloud cost} still counts).
+    """
+    text = re.sub(r"\\+[a-zA-Z]+\*?", " ", title)
+    text = re.sub(r"-?\d+(\.\d+)?(pt|em|ex|cm|mm|in|px|bp|sp)\b", " ", text)
+    return bool(re.search(r"[a-zA-Z]{2,}", text))
 
 
 def is_quarto_project_page(p):

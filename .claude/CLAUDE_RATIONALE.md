@@ -99,6 +99,22 @@ Separately, when 2022 was the weakest PH-cycle year (β=+0.31 vs +0.74 to +1.74 
 
 ---
 
+## 2026-12-28: Slimming CLAUDE.md
+
+**Decision**: Procedures with their own trigger phrase (debrief, bearing check, load-bearing pass, task trace, recap) moved to `~/.claude/skills/`. Long critical rules were cut to the rule plus its trigger. Concept Graph and the `noclobber` note were deleted.
+
+**Context**: The file had reached 240 lines and 22 KB against its own 150-line target, and it loads into every session. The concept graph had not been rebuilt since 2026-09-05. `noclobber` has been off since 2026-10-09 (`unsetopt NO_CLOBBER` in `~/.zshrc`), so older notes saying "use `>|`" are stale.
+
+**Rationale**: A skill costs one description line until it is needed. Rules that must be in view *before* a mistake (cold reader, two-way motivated reasoning, auditing the generator, null and reference checks) stayed in the main file, because a skill might not load in time.
+
+**Full earlier wording of the two longest rules**:
+
+- **Tug the last strand — ground every load-bearing number before concluding**: my self-audit reliably fires on *impossible* outputs (a residual >1, percentages summing >100%) but *fails on plausible ones* — worst when the plausible number confirms a thesis I'm building (e.g. reported `size1` as a 0.43-orthogonal facet without ever looking at its values; they were a sentinel-laden grab-bag). Fix = **grounding as a termination criterion**: a derived number isn't done until it traces to a source of truth I can't decompose (raw column *values*, a measured quantity, a definition). This has a floor (so no infinite regress) and a bar (a derived number is *not* a source of truth, so "stop here" is illegal while the strand is slack). Every added element — facet, column, metric, code — must **resist when pulled** (ablation / look at raw values / find the case that would make it lie); if nothing load-bearing resists, cut it or demote to a legacy marker. Self-detectable tell: **"am I citing a number, or the number's source?"** — if the number, I haven't hit bottom. **Syntactic trigger for *when* to check: "because X, therefore Y"** — the moment a claim becomes a premise, X took weight; draw ONE backward edge to X's immediate support and check it's grounded, regardless of how solid X feels (build the dependency graph lazily/by-leverage, not up front; stop at ground, don't recurse the tree). Gate the intersection of **high-betweenness × ungrounded**, not every concept.
+
+- **Filenames are metadata — encode information in them.** A name should say what the file holds and which run produced it *without opening it*. (a) A document with a `title:` → basename is the kebab-case slug of the title: `cloud-cost-where-the-money-is.qmd`, never `report.qmd`. (b) Per-run output → carry a discriminator (date, run id) so two runs can't be confused. (c) Scratch files → say what they hold, not `tmp1.json`. **Never use as a whole basename**: `report`, `output`, `data`, `final`, `draft`, `notes`, `results`, `summary`, `analysis`, `untitled`, `copy`, `new`, `v2`. **Carve-out**: where a tool *actually* fixes the name (`Makefile`, `__init__.py`, `SKILL.md`, `CLAUDE.md`, `README`), the *directory* carries the information instead. ⚠️ `index.qmd` counts **only when a `_quarto.yml` exists at or above it** — a bare `index.qmd` with no project file renders standalone, so `index` buys nothing and is just a content-free name (this exempted two real runbooks until 2026-09-03). If a folder is meant to be a site, add the `_quarto.yml` and the exemption becomes true. ⚠️ This does NOT contradict "never embed metadata in display names" (a data-quality rule in some project CLAUDE.md files) — that governs **data columns**, where one fact per column is the goal; a filename is an addressing/provenance layer a human reads at a glance. Enforced by `~/.config/git/hooks/pre-commit` → `check-doc-filenames.py`.
+
+---
+
 ## Debrief Pattern - Examples
 
 ```

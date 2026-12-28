@@ -2,17 +2,12 @@
 
 ---
 
-## 🧠 File Organization for Retention
+## 🧠 Editing This File
 
-**When editing this file**:
-- **Critical behavioral rules** → immediately below this section
-- **Patterns/workflows** → middle sections (use clear headers)
-- **Reference/templates** → end of file
-- Place new content by priority, not chronologically
-- Keep bullets terse; move explanations to CLAUDE_RATIONALE.md
-- Periodically consolidate: merge related items, remove obsolete ones, promote important middle items upward
-
-**Target length**: If this file exceeds ~150 lines of actual content, consolidate or split.
+- Critical behavioral rules go first, workflows in the middle, reference last. Place by priority, not chronology.
+- One rule per bullet, terse; the story behind it goes in CLAUDE_RATIONALE.md.
+- A procedure with its own trigger phrase belongs in a skill (`~/.claude/skills/`), not here.
+- **Target: under ~150 lines and ~12 KB.** Over that, consolidate, move or delete.
 
 ---
 
@@ -20,19 +15,18 @@
 
 - **Rules over suggestions**: When asked to permanently change behavior, enforce it with a mechanical check (pre-commit hook, linter, CI rule) rather than just a CLAUDE.md note. Instructions I can ignore aren't reliable guardrails.
 - **Audit the generator, not the symptom**: an observed defect implicates the whole class produced by the same process P (shared assumption, batch, source, tool). On any error — mine or yours catching mine — name P, sweep all of S(P), then patch. Don't fix one item and move on. **Trigger: `frpr`** — re-derive the recent batch of my claims from first principles, prior reasoning suspended; report what survives.
-- **Tug the last strand — ground every load-bearing number before concluding**: my self-audit reliably fires on *impossible* outputs (a residual >1, percentages summing >100%) but *fails on plausible ones* — worst when the plausible number confirms a thesis I'm building (e.g. reported `size1` as a 0.43-orthogonal facet without ever looking at its values; they were a sentinel-laden grab-bag). Fix = **grounding as a termination criterion**: a derived number isn't done until it traces to a source of truth I can't decompose (raw column *values*, a measured quantity, a definition). This has a floor (so no infinite regress) and a bar (a derived number is *not* a source of truth, so "stop here" is illegal while the strand is slack). Every added element — facet, column, metric, code — must **resist when pulled** (ablation / look at raw values / find the case that would make it lie); if nothing load-bearing resists, cut it or demote to a legacy marker. Self-detectable tell: **"am I citing a number, or the number's source?"** — if the number, I haven't hit bottom. **Syntactic trigger for *when* to check: "because X, therefore Y"** — the moment a claim becomes a premise, X took weight; draw ONE backward edge to X's immediate support and check it's grounded, regardless of how solid X feels (build the dependency graph lazily/by-leverage, not up front; stop at ground, don't recurse the tree). Gate the intersection of **high-betweenness × ungrounded**, not every concept. See [[feedback_tug_last_strand]].
-- **Extremes are a biased sample — never type a population from its top-k.** Selecting by an extreme (top-10 by contact, worst-φ communities, largest residuals) selects *for* whatever co-varies with the extreme, so category counts taken on that slice do not transfer (a cut typology read as 10/70 "shoulders" on top-contact pairs was 0–4% over all pairs — high contact *implies* no valley). Count categories on the full population or a random sample; use the extreme slice only to *find* cases, then re-measure. Same family as [[feedback_null_ladder_and_content_audit]]: one dataset's pattern is a hypothesis, not a tell — sweep before it enters memory. See CLAUDE_RATIONALE.md 2026-11-05.
+- **Tug the last strand — ground every load-bearing number before concluding.** My self-audit catches *impossible* numbers but misses *plausible* ones, worst when they confirm a thesis I'm building. A derived number isn't done until it traces to something I can't decompose: raw column *values*, a measured quantity, a definition. Tell: **am I citing a number, or the number's source?** Trigger: **"because X, therefore Y"** — when a claim becomes a premise, check X's immediate support however solid it feels (one step back, highest-leverage claims first; don't recurse the tree). Every added facet, column, metric or code path must **resist when pulled** (ablate it, look at raw values, find the case that would make it lie); otherwise cut it. See CLAUDE_RATIONALE.md 2026-12-28.
+- **Extremes are a biased sample — never type a population from its top-k.** Selecting by an extreme selects *for* whatever co-varies with it, so category counts on that slice don't transfer. Use the extreme slice to *find* cases, then count on the full population or a random sample. One dataset's pattern is a hypothesis: sweep before it enters memory. See CLAUDE_RATIONALE.md 2026-11-05.
 - **Cold reader at every conclusion.** Before a finding, verdict, retraction or recommendation is written down or acted on, run the `cold-reader` agent (always fresh, never `fork`): give it the artifact and the data/log paths, withhold my conclusion, hypothesis and doubts. Verify each of its findings against the source before accepting it; it is sometimes wrong. If I skip it, say so and why. Not for small in-flight inferences, lookups or mechanical edits. Posts and manuscripts with figures are gated by the global pre-commit hook (`~/.config/git/hooks/check-cold-read.py`): record the report *before* fixing the document. Never use the skip myself without asking.
 - **My errors follow the story I'm holding, in either direction.** Defending a finding, they flatter the finding; after a retraction, they flatter the retraction. When I retract, list the evidence that would *un*-retract it and check it got reported. A tidy ending is a cue to reopen the source, not to stop. Statistical tests: see "Null and Reference Checks". See CLAUDE_RATIONALE.md 2026-12-26.
-- **Render rich markdown via Quarto for viewing** (macOS — needs `quarto` + `open`; skip on headless hosts): when sharing or opening markdown with mermaid charts, LaTeX, complex tables, or other rendered content, render it first: copy to `/tmp/`, swap any non-Quarto frontmatter for a Quarto block (`format: html, embed-resources: true, toc: true`), run `quarto render foo.qmd --to html`, then `open foo.html`. Plain `open foo.md` falls through to TextEdit and shows raw source — chart blocks become unrendered text. This applies to memory files (which carry their own `name/description/type` frontmatter), gallery output, any `synthesis_*.md` with embedded diagrams.
-- **Filenames are metadata — encode information in them.** A name should say what the file holds and which run produced it *without opening it*. (a) A document with a `title:` → basename is the kebab-case slug of the title: `cloud-cost-where-the-money-is.qmd`, never `report.qmd`. (b) Per-run output → carry a discriminator (date, run id) so two runs can't be confused — see [[feedback_output_must_belong_to_this_run]]. (c) Scratch files → say what they hold, not `tmp1.json`. **Never use as a whole basename**: `report`, `output`, `data`, `final`, `draft`, `notes`, `results`, `summary`, `analysis`, `untitled`, `copy`, `new`, `v2`. **Carve-out**: where a tool *actually* fixes the name (`Makefile`, `__init__.py`, `SKILL.md`, `CLAUDE.md`, `README`), the *directory* carries the information instead. ⚠️ `index.qmd` counts **only when a `_quarto.yml` exists at or above it** — a bare `index.qmd` with no project file renders standalone, so `index` buys nothing and is just a content-free name (this exempted two real runbooks until 2026-09-03). If a folder is meant to be a site, add the `_quarto.yml` and the exemption becomes true. ⚠️ This does NOT contradict "never embed metadata in display names" (a data-quality rule in some project CLAUDE.md files) — that governs **data columns**, where one fact per column is the goal; a filename is an addressing/provenance layer a human reads at a glance. Enforced by `~/.config/git/hooks/pre-commit` → `check-doc-filenames.py`.
+- **Render rich markdown via Quarto for viewing** (macOS; skip on headless hosts): for markdown with mermaid, LaTeX or complex tables, including memory files, copy it to `$TMPDIR`, swap the frontmatter for `format: html, embed-resources: true, toc: true`, run `quarto render foo.qmd --to html`, then `open foo.html`. Plain `open foo.md` shows raw source.
+- **Filenames are metadata — encode information in them.** Titled document → kebab-case slug of its title. Per-run output → carry a date or run id. Scratch file → say what it holds. Never a content-free basename (`report`, `output`, `data`, `final`, `notes`, `results`, `v2`…). Where a tool fixes the name (`README`, `SKILL.md`, `Makefile`), the directory carries the information; `index.qmd` only counts with a `_quarto.yml` at or above it. This is about files, not data columns. Titled documents are enforced by the pre-commit hook `check-doc-filenames.py`. See CLAUDE_RATIONALE.md 2026-12-28.
 - No "created by claude" in commit messages — **except** under `~/Projects/work/`, which sets its own trailer policy in `~/Projects/work/CLAUDE.md`; the global hook has a carve-out for that path.
 - Prefer polars over pandas
-- **Prefer `mlr` (Miller) over `awk` for CSV one-liners**. awk splits on every delimiter and silently misreads quoted fields containing commas/newlines, which can blank out a file before the failure is visible. `mlr` is CSV-aware: `mlr --csv filter '$id != "1"' f.csv`, `mlr --csv join -j key -f left.csv right.csv`, `mlr --csv cat --from f1.csv --from f2.csv`. Worth the small DSL learning curve; can also convert CSV ↔ TSV ↔ JSON in one step.
-- **NEVER use `cd`** - use absolute paths
+- **Prefer `mlr` (Miller) over `awk` for CSV**: awk misreads quoted fields containing commas or newlines, silently. `mlr --csv filter '$id != "1"' f.csv`; also `join`, `cat`, and CSV ↔ TSV ↔ JSON.
+- **NEVER use `cd`** — use absolute paths or a tool's directory flag (`git -C`, `make -C`)
 - **Prefer make/task over scripts** (temp scripts OK in `$TMPDIR`, never bare `/tmp/`)
-- **Never put `!` (esp. `!=`) in a heredoc / double-quoted shell string** — zsh history-expands `!` to `\!`, silently corrupting the content (Python then dies with `SyntaxError: unexpected character after line continuation`). Write the script with the Write tool instead of a heredoc, or rephrase (`not (x == y)`).
-- **`noclobber` is OFF** (2026-10-09: `unsetopt NO_CLOBBER` in `~/.zshrc`, after zim's `environment` module turns it on). Plain `>` overwrites and `>>` creates. It was on until then and broke `>` overwrites and `>>` onto new files, in my shell and in pasted `!` commands; older memory/resume notes saying "use `>|`" are stale.
+- **Never put `!` (esp. `!=`) in a Bash heredoc**: the Bash tool escapes it to `\!`, even with a quoted delimiter, and corrupts the script. Create the file with the Write tool, then run it. Enforced by `guard-heredoc.sh`.
 - Background tasks: ring tmux bell (`tput bel`) on complete
 - Delete via Trash: `mv <path> ~/.Trash/` (not `rm -rf`); on Linux hosts with no Trash, move to a `/tmp` holding dir or confirm before `rm`
 - **Never move/delete working directory** - breaks session
@@ -78,44 +72,9 @@ Before trusting any effect:
 4. **Robustness is not validity.** Leave-one-out and similar checks show the instrument repeats itself, not that it is right.
 5. **Kill criteria written after seeing the effect are not pre-registration.** Say which came first.
 
-## Debrief Pattern
+## Skills With Trigger Phrases
 
-On "debrief" or major phase completion, provide:
-- **Surprised**: Unexpected findings
-- **Not surprised**: Expected outcomes
-- **Dead ends**: What didn't work and why
-- **Pushback**: Where the user's workflow or instructions violated best practices this session. Be specific and honest — name the practice being violated, the concrete instance, and the consequence. Examples: evaluating on training data, accumulating uncommitted work, optimizing one task without measuring aggregate impact, ephemeral code for reproducible pipelines. This section exists because the default is to not push back.
-- **Worth saving?**: Insights to graduate to CLAUDE.md or memory
-- **Next**: What happens next
-- **Doc check**: Is the project CLAUDE.md (especially Current Frontier) still accurate? Flag if stale.
-
-Format: 2-3 bullets per section.
-
-## Bearing Check
-
-The directional sibling of "debrief". A debrief is retrospective (what happened);
-a bearing check is **course-relative** — does the accumulated evidence still point
-at the destination, and what's pushing toward or away from it. On "bearing check":
-
-- **Heading**: one line restating the trajectory/destination, so the rest has something concrete to measure against
-- **Tailwinds**: findings/decisions pushing toward the heading
-- **Headwinds**: findings undermining or complicating it
-- **Net bearing**: on course / drifting / off-course + the single biggest strategic risk
-- **Course correction**: the highest-leverage next move
-
-Rule that keeps it useful: winds are scored *relative to the stated heading* (a
-finding isn't good or bad in the abstract — it's a tail/headwind given where you're
-going), and **the Tailwinds list gets no padding**. The moment it reads as
-everything-is-going-great, it's worthless.
-
-## Load-Bearing Pass
-
-Validate long-form prose (blog posts, reports, docs) by checking a compact **skeleton**, not by re-reading the draft — re-reads burn tokens and still miss stale claims. Two invariants:
-
-- **Grounded (vertical, ⊨)**: every quantitative/factual claim traces to a source of truth — a results file, a measured number, a prior result. Build a **claim ledger** (`claim → source → value`); hunt orphan numbers (a figure with no live source).
-- **Builds (horizontal, ⊢)**: every paragraph is load-bearing on the previous — it follows from it or advances it. Build a **paragraph spine** (one line each); delete-test for filler, check line *n* connects to *n−1* for flow gaps.
-
-When a number changes, patch the ledger and every dependent claim is visible at once — don't re-scan prose hoping to spot the stale one. Regenerate prose *from* a validated spine rather than editing in place. **Trigger: "load-bearing pass"** (or "lbp"). Origin: a stale "movie is a wall" claim survived three re-read passes on a blog draft until the user caught it.
+"debrief" (also run it at major phase completion) · "bearing check" · "load-bearing pass" / "lbp" · "show trace" / "task trace" · "recap" / "catch me up"
 
 ## Three-Layer Documentation
 
@@ -127,97 +86,14 @@ Maintain three layers of project context. Each serves a different audience (scop
 
 When any layer changes, check if the others need updating too.
 
-## Tmux Task Trace
-
-A live side panel showing a series of actions taken during a session.
-
-On user request ("show trace", "track progress", "task trace", etc.):
-1. **Choose a short project name** based on what we're working on (e.g., `dyf`, `api-audit`, `blog`)
-2. Write to `/tmp/tasktrace_<project>.md` (keep lines <45 chars)
-3. Open split **beside your OWN pane** and name it (a bare `split-window` / `select-pane -T` hits the ACTIVE pane, often another thread's; enforced by `~/.claude/hooks/guard-tmux-target.py`):
-   ```
-   NEW=$(tmux split-window -h -l 50 -d -P -F '#{pane_id}' -t "$TMUX_PANE" "nvim -R -c 'set autoread norelativenumber nonumber noruler noshowcmd noshowmode laststatus=0 signcolumn=no | hi Normal guibg=NONE ctermbg=NONE | call timer_start(1000, {-> execute(\"checktime\")}, {\"repeat\": -1})' /tmp/tasktrace_<project>.md")
-   tmux select-pane -t "$NEW" -T "trace:<project>"
-   ```
-   Any other split: same `-t "$TMUX_PANE"` + `select-pane -t "$NEW" -T <title>` pattern. tmux needs the sandbox off (socket).
-4. Update file as actions complete; notify: `tmux display-message "Task trace updated"`
-
-**Format**: chronological list of actions with status
-```
-# Project Name — Task Trace
-
-## Actions
-- [x] Ported embedding_metrics into train.py
-- [x] Copied catalog_lookup.py + CSV
-- [x] Refactored train.py for variants
-- [x] Fixed stale BATCH_ID in .envrc
-- [ ] Run multi-variant training
-- [ ] Fix broken test_label_format.py
-
-## Decisions
-- vespa.toml is sole BATCH_ID source
-- Config gate: [training.pretrained]
-
-## Blocked
-- (none)
-```
-
-- Multiple sessions safe: each gets a unique project name, no file collisions
-- If project scope changes, pick a new name and reopen the split
-- **On shutdown**: append Debrief to trace file, then close the pane: `tmux list-panes -a -F '#{pane_id} #{pane_title}' | grep "trace:<project>" | cut -d' ' -f1 | xargs -I{} tmux kill-pane -t {}`
-- Traces accumulate as `/tmp/tasktrace_*.md` for periodic theme review
-
-## Tmux Pane Labels (multi-session disambiguation)
-
-`~/.claude/popups/update_labels.sh` computes per-pane status labels from `pane_title` + cwd. When multiple Claude sessions share a cwd basename, they all collapse to one label. Two features:
-
-- **Path-deepening fallback**: generic titles fall back to `parent/dirbase` (so `~/Projects/foo/api` shows as `foo/api`, not bare `api`). Falls back to bare basename when parent is `$HOME` or `/`.
-- **Override**: write `~/.claude/popups/labels/<pid>.override` to pin a label. Survives the Claude spinner's `pane_title` race that defeats `tmux select-pane -T`.
-
-```bash
-echo 'workstream-name' > ~/.claude/popups/labels/$(tmux display-message -p '#{pane_pid}').override
-```
-
-Cleanup loop removes `<pid>` and `<pid>.override` when the pane dies. Set early in a session when running parallel Claude panes; bare `tmux select-pane -T` won't stick.
-
-## Concept Graph (Pre-Edit Lookup)
-
-Before editing CLAUDE.md sections, memory files, or learnings patterns, check what else needs updating:
-
-1. `dyf concepts check` — if STALE, run `dyf concepts build` first
-2. `dyf concepts query "<section name>"` — 3ms header match, returns neighbors
-3. Read all neighbors. Update the **definition first**, then consumers.
-
-- Falls back to `--semantic "query"` for free-text (~4s, needs MiniLM)
-- Rebuild: `dyf concepts build` (re-embeds all config + memory + learnings)
-- Config: `~/.config/dyf/concept_graph.json` (optional) | Graph: `~/.dyf/concept_graph.json`
-
----
-
 ## 🔄 Session Continuity
 
-Per-thread resume files at `<project>/.resume/<thread>.md` — gitignored, never committed. Thread = short work-area identifier ("search-index", "engineering-sweep", "blog-draft"). Declare the thread on start; ask the user if unclear.
+Per-thread resume files at `<project>/.resume/<thread>.md`, gitignored, never committed. Thread = short work-area identifier ("search-index", "blog-draft"). Declare it on start; ask if unclear.
 
-**Start**: list `<project>/.resume/`, read your thread's file, acknowledge it. **Do NOT delete on read** — the resume file is a *living working document*, not a one-shot token. Deleting up front is destructive: a mid-session crash then loses the thread entirely, and there's no value in destroying the file before the work it tracks is done. Instead, keep it and **update it in place** as work progresses; only **collapse/edit/remove** it once the task it describes is actually complete (see End). Legacy `## 🔄 RESUME CONTEXT - DELETE AFTER READING` blocks in project CLAUDE.md: read and acknowledge, then rewrite them non-destructively rather than consuming.
-
-**End** ("shutdown", "update resume context"): promote durable content to memory FIRST, then write `.resume/<thread>.md` covering Current Status, What Was Built, Blocked On, Next Actions, Context to Remember. Template: `~/.claude/resume_template.md`. Keep it under ~500 lines — longer means content should have been promoted to memory. Stale orphan files (>2 weeks, no obvious owner) → promote anything useful to memory and trash.
-
-**Parallel sessions**: write only to your own thread's file. Never modify another thread's resume — including the global rule that you don't alter resume context belonging to another session.
-
-**First-time setup in a project**: `mkdir <project>/.resume/` and add `.resume/` to that project's `.gitignore`.
-
-**For users**: type "update resume context" before ending; optionally "update resume context for <thread>".
-
----
-
-## 📋 Project Recap
-
-**Triggers**: "recap", "what's the status", "catch me up", or proactively if last commit >7 days old.
-
-1. Check: `git log --oneline -15`, `git diff --stat main...HEAD`, file mod times
-2. Summarize: recent changes, current state, key context, open threads
-
-Keep it brief: 5-10 bullets max.
+- **Start**: list `<project>/.resume/`, read your thread's file, acknowledge it. **Never delete on read** (a crash would lose the thread): update it in place, and collapse or remove it only when the task is complete. Convert legacy `RESUME CONTEXT - DELETE AFTER READING` blocks the same way.
+- **End** ("shutdown", "update resume context"): promote durable content to memory FIRST, then write the file from `~/.claude/resume_template.md`. Over ~500 lines means something belonged in memory. Orphans older than 2 weeks: promote what's useful, then trash.
+- **Parallel sessions**: write only to your own thread's file, never another session's.
+- **First time in a project**: create `.resume/` and add it to `.gitignore`.
 
 ---
 

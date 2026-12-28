@@ -3,6 +3,12 @@
 # Global pre-commit hook
 #
 
+# --- Work-specific checks live in the private work repo, not in public dotfiles ---
+_workcheck="$HOME/Projects/work/tools/global_pre_commit_work.sh"
+if [[ -f "$_workcheck" ]]; then
+    bash "$_workcheck" || exit 1
+fi
+
 # --- Haxe repo: block CHANGES.txt edits on feature branches ---
 # CHANGES.txt entries are added during merges to development, not on feature branches.
 
@@ -123,6 +129,26 @@ if command -v ruff >/dev/null 2>&1; then
     fi
 fi
 
+# --- Any repo: staged GitHub Actions workflows must pass actionlint ---
+# GitHub validates a workflow only when it runs; an invalid file fails the run in
+# seconds with zero jobs and no annotation. dyf-core shipped four such commits in a row
+# (2026-09-30: `matrix` used in a job-level `if`, then an array as a matrix value). YAML
+# parsing does not catch either; actionlint catches both. shellcheck/pyflakes disabled so
+# the check is about workflow semantics, not shell style.
+
+if command -v actionlint >/dev/null 2>&1; then
+    staged_wf=$(git diff --cached --name-only --diff-filter=ACMR -- '.github/workflows/*.yml' '.github/workflows/*.yaml')
+    if [[ -n "$staged_wf" ]]; then
+        if ! echo "$staged_wf" | tr '\n' '\0' | xargs -0 actionlint -no-color -oneline -shellcheck= -pyflakes=; then
+            echo ""
+            echo "ERROR: actionlint rejected a staged workflow file (see above)."
+            echo "  GitHub would fail the run with zero jobs. Fix, re-stage, commit."
+            tput bel 2>/dev/null || true
+            exit 1
+        fi
+    fi
+fi
+
 # --- Any repo: a titled document's filename must encode its title ---
 # `report.qmd` titled "Cloud cost: where the money is" forces every reader to open
 # the file to find out what it is. Deliberately loose (see the script's docstring):
@@ -135,6 +161,44 @@ if [[ -f "$_fncheck" ]] && command -v python3 >/dev/null 2>&1; then
         -- '*.qmd' '*.md' '*.Rmd' '*.ipynb')
     if [[ -n "$staged_docs" ]]; then
         if ! echo "$staged_docs" | tr '\n' '\0' | xargs -0 python3 "$_fncheck"; then
+            tput bel 2>/dev/null || true
+            exit 1
+        fi
+    fi
+fi
+
+# --- Any repo: prose must not drift off the author's own voice ---
+# Writing tools (and models) arrive with their own dictionary and quietly swap in
+# "programme" for "program". The check derives the preference from the surrounding
+# corpus rather than from a style guide, so it enforces only what Justin has actually
+# settled -- he writes "program" and "license" but "grey", and "labelled" is still
+# too close to call. Register words a model loves and he never uses only warn.
+# Inspect what it has learned:  check-voice-drift.py --report <repo>
+
+_vcheck="$(dirname "$0")/check-voice-drift.py"
+if [[ -f "$_vcheck" ]] && command -v python3 >/dev/null 2>&1; then
+    staged_prose=$(git diff --cached --name-only --diff-filter=ACMR \
+        -- '*.qmd' '*.md' '*.Rmd')
+    if [[ -n "$staged_prose" ]]; then
+        if ! echo "$staged_prose" | tr '\n' '\0' | xargs -0 python3 "$_vcheck"; then
+            tput bel 2>/dev/null || true
+            exit 1
+        fi
+    fi
+fi
+
+# --- Any repo: a post or manuscript with figures needs a cold read ---
+# The working session catches its own statistics but not its own story (see
+# CLAUDE_RATIONALE.md 2026-12-26). A fresh agent that never saw the reasoning does.
+# Loose on purpose: drafts, essays without figures and small wording edits pass.
+# Skip once, with a logged reason:  SKIP_COLD_READ="why" git commit ...
+
+_crcheck="$(dirname "$0")/check-cold-read.py"
+if [[ -f "$_crcheck" ]] && command -v python3 >/dev/null 2>&1; then
+    staged_cr=$(git diff --cached --name-only --diff-filter=ACMR \
+        -- '*.qmd' '*.md' '*.Rmd')
+    if [[ -n "$staged_cr" ]]; then
+        if ! echo "$staged_cr" | tr '\n' '\0' | xargs -0 python3 "$_crcheck"; then
             tput bel 2>/dev/null || true
             exit 1
         fi

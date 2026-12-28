@@ -75,6 +75,30 @@ Separately, when 2022 was the weakest PH-cycle year (β=+0.31 vs +0.74 to +1.74 
 
 ---
 
+## 2026-11-05: Extremes are a biased sample — never type a population from its top-k
+
+**Decision**: Category counts (a typology, a defect rate, a "how often does X happen") are taken on the full population or a random sample, never on a slice selected by an extreme score. The extreme slice is for *finding* cases to inspect; the count is re-measured afterwards.
+
+**Context**: dyf cut audit, 2026-11-04/05. A density profile across each community boundary was first scored on the top-10 kNN-contact pairs per dataset: 10 of 70 pairs read as "shoulders" (a community with no density mode of its own), 5 of them in the brain data. Over *all* contact pairs the rate was 0–4% for dyf and the same for k-means. High contact between two communities is nearly the definition of "no valley between them", so the top-10 slice had selected for the category being counted. Two days earlier the same session wrote "mutual pair = label-free slice tell" into memory from one dataset (Fashion-MNIST) and retracted it after the seven-dataset sweep gave AUC 0.22–1.00.
+
+**Rationale**: Selection by extremity conditions on everything that co-varies with the score. Any downstream category correlated with the score is over-represented on the slice by construction, so the count answers "how often does X happen among the cases most likely to be X". This is the same error as evaluating a detector only on the examples it fired on. Same family as the null-ladder rule (2026-04-29): the fix is a matched reference — here, the unselected population. Cost of skipping it: two memory retractions in two days and a typology table that overstated the phenomenon by 3–5×.
+
+---
+
+## 2026-12-26: Cold reader, two-way motivated reasoning, and null/reference checks
+
+**Decision**: Run a fresh `cold-reader` agent (`~/.claude/agents/cold-reader.md`) at every conclusion; after a retraction, look for the evidence that would un-retract it; apply the five Null and Reference Checks before trusting an effect.
+
+**Context**: NASA spaceflight mouse data, 2026-12-16/17, written up as <https://jjd.io/posts/motivated-reasoning-of-mice-and-microgravity.html>. Five results and five endings in about 22 hours.
+- *Experimental unit*: shuffling genes gave a null SD of 0.010; shuffling mice gave 0.139, against 0.138 observed. The headline result vanished (p = 0.89).
+- *Reference*: "reciprocal" programs were compared with zero. Random matched gene sets on the same animals sat at +0.17 to +0.47 in most cohorts.
+- *Null contrast*: two ground-control groups matched on raw proliferation (p = 0.95), yet the composition adjustment produced a highly significant gap between them. The expression-matched null could not see this because its random sets went through the same adjustment. Caveat found later: the groups differ on the adjustment covariate (+0.59, p = 0.011), so a biased adjustment and a real housing difference cannot be separated. Hence the covariate check in rule 3.
+- *The telling*: the first cold read of the retraction draft found four errors, and every one made the retraction cleaner than the record (e.g. "the holdout mostly said no" when two of five predictions had passed). A later cold read of the published post still found errors.
+
+**Rationale**: Better nulls caught the statistical errors. The errors in the telling were mostly caught by readers given the data without the reasoning, because an instance holding the reasoning tends to finish the story it was handed. Cold readers also made mistakes, so their findings are leads to verify. Enforced since 2026-12-26 for posts and manuscripts with figures by `~/.config/git/hooks/check-cold-read.py` (tests beside it); everywhere else it is still only an instruction. The gate proves a report was recorded, not that it was good or acted on.
+
+---
+
 ## Debrief Pattern - Examples
 
 ```

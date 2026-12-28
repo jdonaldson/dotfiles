@@ -240,5 +240,37 @@ wolf-unstick() {
   ssh admin@192.168.1.201 '/opt/wolf/unstick.sh'
 }
 
+# --- Secrets: macOS Keychain, never exported into the login shell (2026-11-16) ---
+# Items are generic passwords, service "dev-env/<VAR>", created with -T "" (NO trusted app), so
+# EVERY read raises a macOS approval dialog. Never click "Always Allow": that dialog is the guard
+# that stops any process (an agent included) from reading a secret silently.
+#   secret-set PROD_DB_PASS                      # prompts for the value; never on the command line
+#   withsecrets PROD_DB_USER PROD_DB_PASS -- psql ...   # vars exist only inside that one command
+#   secret-ls                                    # names only
+secret-set() {
+  [[ -n "$1" ]] || { echo "usage: secret-set VAR" >&2; return 2; }
+  security delete-generic-password -a "$USER" -s "dev-env/$1" >/dev/null 2>&1
+  # -w LAST with no value makes `security` prompt, so the secret never appears in argv / ps.
+  security add-generic-password -a "$USER" -s "dev-env/$1" -T "" -w
+}
+secret-ls() {
+  security dump-keychain 2>/dev/null | grep -o '"svce"<blob>="dev-env/[^"]*"' | sed 's/.*dev-env\///; s/"$//' | sort -u
+}
+withsecrets() {
+  local -a vars
+  while [[ $# -gt 0 && "$1" != "--" ]]; do vars+=("$1"); shift; done
+  [[ "$1" == "--" && $# -gt 1 ]] || { echo "usage: withsecrets VAR... -- command" >&2; return 2; }
+  shift
+  (
+    local v val
+    for v in "${vars[@]}"; do
+      val=$(security find-generic-password -a "$USER" -s "dev-env/$v" -w) \
+        || { echo "withsecrets: no keychain item dev-env/$v (secret-set $v)" >&2; exit 1; }
+      export "$v=$val"
+    done
+    exec "$@"
+  )
+}
+
 # Machine-/work-specific aliases (not tracked in public dotfiles).
 [[ -f ~/.aliases.work ]] && source ~/.aliases.work

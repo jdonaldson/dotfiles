@@ -1,5 +1,13 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "env": {
+    "DISABLE_TELEMETRY": "1",
+    "DISABLE_ERROR_REPORTING": "1",
+    "DISABLE_FEEDBACK_COMMAND": "1",
+    "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+    "CLAUDE_CODE_DISABLE_FEATURE_FLAGS": "1",
+    "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY": "1"
+  },
   "permissions": {
     "allow": [
       "WebSearch",
@@ -36,7 +44,8 @@
       "Bash(gh api repos/*/tags*)",
       "Bash(gh run view:*)",
       "Bash(gh run list:*)"
-    ]
+    ],
+    "defaultMode": "auto"
   },
   "hooks": {
     "PreToolUse": [
@@ -55,7 +64,12 @@
           },
           {
             "type": "command",
-            "command": "~/.claude/hooks/guard-clobber.py",
+            "command": "~/.claude/hooks/guard-git-destructive.py",
+            "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/guard-cd.py",
             "timeout": 5
           }
         ]
@@ -142,7 +156,8 @@
   },
   "enabledPlugins": {
     "pyright-lsp@claude-plugins-official": true,
-    "rust-analyzer-lsp@claude-plugins-official": true
+    "rust-analyzer-lsp@claude-plugins-official": false,
+    "swift-lsp@claude-plugins-official": true
   },
   "sandbox": {
     "enabled": true,
@@ -186,7 +201,12 @@
         "www.altarum.org",
         "bea.gov",
         "www.bea.gov",
-        "apps.bea.gov"
+        "apps.bea.gov",
+        "athena.us-east-1.amazonaws.com",
+        "s3.amazonaws.com",
+        "*.s3.amazonaws.com",
+        "s3.us-east-1.amazonaws.com",
+        "*.s3.us-east-1.amazonaws.com"
       ]
     },
     "filesystem": {
@@ -210,6 +230,7 @@
     }
   },
   "tui": "fullscreen",
+  "switchModelsOnFlag": true,
   "additionalDirectories": [
     "/tmp",
     "/private/tmp",
@@ -240,6 +261,5 @@
         "/Users/jdonaldson/.claude/mcp-servers/browser-screenshot/index.js"
       ]
     }
-  },
-  "model": "opus[1m]"
+  }
 }

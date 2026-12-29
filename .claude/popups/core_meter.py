@@ -9,8 +9,8 @@ separator and distinguished by baseline hue: idle P-cores green-grey, idle
 E-cores blue-grey. Once either core in a char is active, the char is colored by
 the hotter of the two via the heat ramp.
 
-Also owns the adaptive status-interval logic (1s when CPU is hot or the client
-is active, slowing to 10s when idle) so the status bar needs only one #() job
+Also owns the adaptive status-interval logic (1s when the client is active,
+slowing to 10s when idle) so the status bar needs only one #() job
 per tick for CPU.
 
 Utilization is measured as the delta of cpu_times since the previous tick (state
@@ -88,19 +88,21 @@ def render(cores, idle_fg):
     return out
 
 
-def adapt_interval(load_pct):
-    """Tune tmux status-interval: 1s under load or active use, up to 10s idle."""
+def adapt_interval():
+    """Tune tmux status-interval, and return it: 1s in active use, up to 10s idle."""
     import subprocess
+    import time
+
+    target = 1
 
     def tmux(*args):
         r = subprocess.run(["tmux", *args], capture_output=True, text=True, timeout=2)
         return r.stdout.strip()
 
     try:
-        idle = int(float(tmux("display-message", "-p", "#{client_idle}") or 0))
-        if load_pct > 50:
-            target = 1
-        elif idle > 1200:
+        current, *seen = tmux("show", "-gv", "status-interval", ";", "list-clients", "-F", "#{client_activity}").split()
+        idle = time.time() - max(map(int, seen)) if seen else 0
+        if idle > 1200:
             target = 10
         elif idle > 600:
             target = 5
@@ -110,10 +112,11 @@ def adapt_interval(load_pct):
             target = 2
         else:
             target = 1
-        if tmux("show", "-gv", "status-interval") != str(target):
+        if current != str(target):
             tmux("set", "-g", "status-interval", str(target))
     except Exception:
         pass  # never let interval tuning break the meter output
+    return target
 
 
 def main():
@@ -126,7 +129,7 @@ def main():
         strip = render(loads, P_IDLE)
     sys.stdout.write(strip)
     sys.stdout.flush()
-    adapt_interval(sum(loads) / n if n else 0.0)
+    adapt_interval()
 
 
 if __name__ == "__main__":

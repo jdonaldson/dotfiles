@@ -14,8 +14,13 @@ while IFS="$SEP" read -r pid cmd title dirbase dirfull; do
     *[Cc]laude*) icon="$claude_icon" ;;
     *[Nn]vim*|*[Vv]im*) icon=$'\ue62b' ;;
     *)
-      # Check if pane has a claude child process (catches startup before title is set)
-      if pgrep -P "$pid" -f claude >/dev/null 2>&1; then
+      # Check if pane has a claude child process (catches startup before title is set).
+      # Claude's own command name (claude, or its version number) already settles it.
+      # One ps for all panes, only if needed: pgrep makes sysmond walk every process.
+      if [[ "$cmd" != claude* && "$cmd" != [0-9]* && -z "$claude_parents" ]]; then
+        claude_parents=" $(ps -Ao ppid=,command= | awk '/claude/ {printf "%s ", $1}') "
+      fi
+      if [[ "$claude_parents" == *" $pid "* ]]; then
         icon="$claude_icon"
       else
         case "$cmd" in
@@ -87,7 +92,8 @@ for f in "$DIR"/*; do
   fi
 done
 
-# Animate compress + transition stale sparkles
+# Retire marks nothing cleared (an interrupted turn fires no Stop hook). Never to 🔔:
+# a long command looks just like this, and 🔔 means "needs you" (set by tool-status.sh).
 SDIR="$HOME/.claude/popups/status"
 now=$(date +%s)
 for f in "$SDIR"/*; do
@@ -98,12 +104,12 @@ for f in "$SDIR"/*; do
   case "$cur" in
     ♻️)
       if [ $elapsed -gt 300 ]; then
-        printf '%s' "🔔" > "$f"
+        printf '%s' "✏️" > "$f"
       fi
       ;;
     ✳|✽|✦|✶|✴|✹)
-      if [ $elapsed -gt 5 ]; then
-        printf '%s' "🔔" > "$f"
+      if [ $elapsed -gt 900 ]; then  # longest foreground command is 10 minutes
+        printf '%s' "✏️" > "$f"
       fi
       ;;
   esac

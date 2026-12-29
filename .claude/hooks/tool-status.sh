@@ -26,6 +26,7 @@ case "$EVENT" in
     fi
     ;;
   Notification)
+    bash "$STATUS_SCRIPT" alert  # the only place 🔔 means "needs you"
     /usr/bin/afplay -v 0.3 "$HOME/.config/kitty/bells/ahem.wav" &
     ;;
   PreCompact)

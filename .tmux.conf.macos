@@ -37,15 +37,14 @@ bind -n User1 select-window -t :2
 bind -n User2 select-window -t :3
 bind -n User3 select-window -t :4
 
-# Spotify controls (prefix keys + click on status bar icon)
+# Spotify controls (prefix keys), and clicks on the status bar meters
 bind p run-shell "osascript -e 'tell application \"Spotify\" to playpause'"
 bind -n MouseDown1Status \
   if -F '#{==:#{mouse_status_range},cpu}' { display-popup -T " CPU (q to close) " -w 90% -h 80% -E "btop --preset 0" } { \
   if -F '#{==:#{mouse_status_range},mem}' { display-popup -T " Memory (q to close) " -w 90% -h 80% -E "btop --preset 1" } { \
-  if -F '#{==:#{mouse_status_range},net}' { display-popup -T " Network (q to close) " -w 90% -h 80% -E "sudo bandwhich" } { \
-  if -F '#{==:#{mouse_status_range},spotify}' { run-shell "osascript -e 'tell application \"Spotify\" to playpause'" } { \
+  if -F '#{==:#{mouse_status_range},net}' { display-popup -T " Wi-Fi " -w 90% -h 80% -E "~/.claude/popups/.venv/bin/python ~/.claude/popups/wifi_detail.py" } { \
   if -F '#{==:#{mouse_status_range},slack}' { run-shell "open -a Slack" } { \
-  select-window -t = } } } } }
+  select-window -t = } } } }
 bind > run-shell "osascript -e 'tell application \"Spotify\" to next track'"
 bind < run-shell "osascript -e 'tell application \"Spotify\" to previous track'"
 # Volume on prefix +/- REMOVED. `bind -` silently shadowed `bind - split-window -v` from the core

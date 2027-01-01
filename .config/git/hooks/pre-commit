@@ -205,4 +205,17 @@ if [[ -f "$_crcheck" ]] && command -v python3 >/dev/null 2>&1; then
     fi
 fi
 
+# --- Any repo: an experiment's decision rule is frozen before its results ---
+# Only acts on repos holding decision-rules/*.toml. The rule must be in HEAD before any
+# result it names is committed, cannot change afterwards, and the recorded decision must
+# be what its checks give. Skip once, logged:  SKIP_DECISION_RULE="why" git commit ...
+
+_drcheck="$(dirname "$0")/check-decision-rule.py"
+if [[ -f "$_drcheck" ]] && command -v python3 >/dev/null 2>&1; then
+    if ! python3 "$_drcheck"; then
+        tput bel 2>/dev/null || true
+        exit 1
+    fi
+fi
+
 exit 0

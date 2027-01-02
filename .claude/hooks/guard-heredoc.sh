@@ -11,10 +11,14 @@
 # This hook denies a Bash command when it contains a heredoc (<<) AND that heredoc
 # is feeding a script — either redirected to a code-file extension or piped into a
 # code interpreter. Plain `cat <<EOF > notes.txt` / `<<EOF` to data files still works.
+#
+# A command with no `!` anywhere has nothing to corrupt, so it is let through
+# (124 of 154 blocks in December 2026 were of that kind).
 
 INPUT=$(cat)
 COMMAND=$(echo "$INPUT" | jq -r '.tool_input.command') || exit 0
 [ -z "$COMMAND" ] || [ "$COMMAND" = "null" ] && exit 0
+case "$COMMAND" in *'!'*) ;; *) exit 0 ;; esac
 
 deny() {
   jq -n --arg r "$1" '{

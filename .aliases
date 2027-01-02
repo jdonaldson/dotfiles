@@ -16,8 +16,11 @@ fakescan() {
  	convert -density 300 $1 -alpha remove -rotate 0.33 -attenuate 0.30 +noise Multiplicative +repage -monochrome -compress group4 $1.scanned.pdf
 }
 
-# Prefer lsd when available, else GNU ls colors
-if command -v lsd >/dev/null 2>&1; then
+# Prefer lsd when available, else GNU ls colors. Claude Code keeps plain ls: lsd
+# rejects some ls flags (-T), which cost a failed command in a quarter of sessions.
+if [ -n "$CLAUDECODE" ]; then
+	:
+elif command -v lsd >/dev/null 2>&1; then
 	alias ls="lsd"
 elif ls --color >/dev/null 2>&1; then
 	alias ls="ls --color=auto"
